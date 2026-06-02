@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>王一周 · 造船与造梦</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0b1a22 0%, #1b3b48 50%, #2c5364 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 动态光晕背景 (轻柔浮动，只做视觉点缀) */
+        .bg-shape {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.45;
+            z-index: -1;
+            pointer-events: none;
+            animation: slowFloat 20s infinite alternate ease-in-out;
+        }
+        .s1 {
+            width: 320px;
+            height: 320px;
+            top: -80px;
+            left: -80px;
+            background: radial-gradient(circle, #ff9a9e, #fad0c4);
+        }
+        .s2 {
+            width: 480px;
+            height: 480px;
+            bottom: -120px;
+            right: -120px;
+            background: radial-gradient(circle, #a18cd1, #fbc2eb);
+            animation-delay: -6s;
+            animation-duration: 24s;
+        }
+        .s3 {
+            width: 260px;
+            height: 260px;
+            top: 40%;
+            left: 70%;
+            background: radial-gradient(circle, #43e97b, #38f9d7);
+            opacity: 0.3;
+            filter: blur(85px);
+            animation-duration: 26s;
+            animation-delay: -3s;
+        }
+        @keyframes slowFloat {
+            0% { transform: translate(0px, 0px) scale(1); }
+            100% { transform: translate(30px, 25px) scale(1.07); }
+        }
+
+        /* 主卡片 —— 集中展示全部信息，无弹窗无复杂逻辑 */
+        .card {
+            background: rgba(18, 32, 40, 0.65);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 2rem;
+            padding: 2rem 2rem 2rem 2rem;
+            width: 100%;
+            max-width: 680px;
+            text-align: center;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        /* 极轻的悬停效果——光标碰到会微动 (小玩意) */
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 32px 56px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 头像：带一点点悬停缩放“光标碰到会动的小玩意” */
+        .avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.2rem;
+            transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1), border-color 0.2s;
+            cursor: default;
+        }
+        /* 光标碰到头像会微微放大 + 光晕 */
+        .avatar:hover {
+            transform: scale(1.04);
+            border-color: rgba(255, 220, 150, 0.9);
+            box-shadow: 0 20px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 2.7rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff, #ffe6c7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .tagline {
+            font-size: 1rem;
+            color: #fff0dd;
+            background: rgba(0, 0, 0, 0.25);
+            display: inline-block;
+            padding: 0.25rem 1.2rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            margin-bottom: 1.4rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        /* 信息区域 — 所有个人简介整合 */
+        .info-block {
+            background: rgba(10, 25, 33, 0.55);
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 2rem;
+            text-align: left;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,240,0.1);
+        }
+        .basic-info {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem 1.8rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed rgba(255,255,200,0.2);
+        }
+        .basic-info span {
+            font-size: 1rem;
+            background: rgba(255,255,245,0.1);
+            padding: 0.3rem 0.9rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(2px);
+        }
+        .detail-text {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #f0f5fa;
+        }
+        .detail-text p {
+            margin-bottom: 0.7rem;
+        }
+        .detail-text strong {
+            color: #ffd89a;
+            font-weight: 600;
+        }
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1rem 0 0.6rem 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 3px solid #ffb347;
+            padding-left: 12px;
+            color: #ffefcf;
+        }
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+
+        /* 技能/履历两栏展示 — 干干净净主面板呈现架子鼓+绘画全部内容 */
+        .two-col {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            margin: 0.8rem 0 0.5rem;
+        }
+        .col {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 1.2rem;
+            padding: 0.9rem 1rem;
+            backdrop-filter: blur(2px);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,210,0.08);
+        }
+        /* 光标碰到专栏卡片会有轻微上浮+边框光感 —— 交互小玩意 */
+        .col:hover {
+            transform: translateY(-3px);
+            background: rgba(30, 60, 70, 0.5);
+            border-color: rgba(255, 200, 120, 0.4);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.2);
+        }
+        .col h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            color: #ffe2b5;
+        }
+        .col ul, .col p {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #eef3fc;
+            list-style: none;
+            padding-left: 0;
+        }
+        .col li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .col li::before {
+            content: "•";
+            color: #ffbc6e;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* 绘画成就额外微调 */
+        .badge-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .badge {
+            background: rgba(255,215,150,0.15);
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.75rem;
+            border: 0.5px solid rgba(255,190,80,0.4);
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,215,140,0.4), transparent);
+        }
+
+        .footer {
+            margin-top: 1.8rem;
+            font-size: 0.7rem;
+            color: rgba(210, 230, 250, 0.6);
+            text-align: center;
+            letter-spacing: 0.6px;
+            border-top: 1px solid rgba(255,255,210,0.15);
+            padding-top: 1.2rem;
+        }
+
+        /* 极简响应式 */
+        @media (max-width: 560px) {
+            .card {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2.1rem;
+            }
+            .avatar {
+                width: 110px;
+                height: 110px;
+            }
+            .basic-info span {
+                font-size: 0.85rem;
+                padding: 0.2rem 0.7rem;
+            }
+            .col h3 {
+                font-size: 1.1rem;
+            }
+            .two-col {
+                flex-direction: column;
+                gap: 0.9rem;
+            }
+        }
+
+        /* 图片占位优雅后备 (如果avatar.jpg丢失，显示一个简约素描风占位符) */
+        .avatar[src="avatar.jpg"]:not([src*="data:"]),
+        .avatar[src=""] {
+            content: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="%23476b7a"><circle cx="50" cy="50" r="45" fill="%23385f70"/><circle cx="50" cy="38" r="12" fill="%23ffe0b5"/><path d="M28 70 Q50 86 72 70" stroke="%23ffc085" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 55 L62 55" stroke="%23ffaa66" stroke-width="2" stroke-dasharray="2 2"/></svg>');
+            background: #2e5a6b;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景动态光晕 (纯粹装饰，只有视觉柔和) -->
+    <div class="bg-shape s1"></div>
+    <div class="bg-shape s2"></div>
+    <div class="bg-shape s3"></div>
+
+    <div class="card">
+        <!-- 头像区，替换为真实 avatar.jpg 即可，光标碰到会微微放大 + 边框变色 -->
+        <img src="avatar.jpg" alt="王一周" class="avatar" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'45\' fill=\'%23386374\'/%3E%3Ccircle cx=\'50\' cy=\'38\' r=\'12\' fill=\'%23ffddb0\'/%3E%3Cpath d=\'M28 70 Q50 86 72 70\' stroke=\'%23ffc994\' stroke-width=\'4\' fill=\'none\' stroke-linecap=\'round\'/%3E%3C/svg%3E';">
+
+        <h1>王一周</h1>
+        <div class="tagline">⚓ 左手执笔绘梦 · 右手执棒燃情 ⚡</div>
+
+        <!-- 将所有信息整合在主面板中，没有弹窗，无需点击，一览无余 -->
+        <div class="info-block">
+            <div class="basic-info">
+                <span>🚢 华中科技大学 · 船舶与海洋工程学院</span>
+                <span>🎂 18岁 · 湖北武汉</span>
+                <span>📅 2025级 · 正在造船，也造梦</span>
+            </div>
+            <div class="detail-text">
+                <p>✨ <strong>个人宣言：</strong> 理性与感性从来不是对立面。在船舶结构力学之外，我用鼓点丈量热血，用色彩编织想象。</p>
+            </div>
+        </div>
+
+        <!-- 架子鼓 + 绘画全部履历 (完全主面板显示) 每个栏目都有悬浮微动效果 -->
+        <div class="two-col">
+            <!-- 左侧：架子鼓成就 -->
+            <div class="col">
+                <h3>🥁 节奏掌控者 · 架子鼓</h3>
+                <ul>
+                    <li><strong>🎵 始于9岁</strong> —— 第一次拿起鼓棒，爱上直击心脏的震动</li>
+                    <li><strong>🏅 业余十级证书</strong>（中国音乐学院/音协认证）</li>
+                    <li><strong>🎤 舞台经历</strong> —— 校内外乐队展演、livehouse 节奏担当</li>
+                    <li><strong>💥 风格</strong> —— 摇滚 / 流行 /  funk，双跳滚奏与律动切分</li>
+                    <li><strong>🎧 理念</strong> —— “鼓是心脏，节奏就是我的呼吸”</li>
+                </ul>
+                <div class="badge-list">
+                    <span class="badge">🏆 十级优秀</span>
+                    <span class="badge">🎶 合奏金奖</span>
+                    <span class="badge">🥁 鼓手联盟成员</span>
+                </div>
+            </div>
+
+            <!-- 右侧：绘画九年历程 -->
+            <div class="col">
+                <h3>🎨 色彩造梦师 · 绘画九年</h3>
+                <ul>
+                    <li><strong>🖌️ 画龄9年</strong> —— 7岁启蒙至今，从未停笔</li>
+                    <li><strong>📐 技能树</strong> —— 素描 / 水彩 / 彩铅 / 板绘，光影与结构的探索者</li>
+                    <li><strong>🏅 荣誉</strong> —— 省级青少年美术大赛银奖，校艺术节最佳创意奖</li>
+                    <li><strong>🖼️ 代表作</strong> —— 水彩《远航》、彩铅人像系列《眼底星光》</li>
+                    <li><strong>✨ 执着</strong> —— 在造船的理性疆域外，保留对美最纯粹的感性追求</li>
+                </ul>
+                <div class="badge-list">
+                    <span class="badge">🎨 素描九级</span>
+                    <span class="badge">🖍️ 水彩入选展</span>
+                    <span class="badge">⭐ 个人画展提名</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 再加一段融合的跨领域介绍，所有信息展示全在主面板上，无需交互 -->
+        <hr>
+        <div class="detail-text" style="margin-top: 0.2rem; text-align: center; font-size: 0.9rem;">
+            <p>🏗️ 船舶与海洋工程 · 未来工程师 &nbsp;|&nbsp; 
+            🥁 节奏与色彩的双重信徒 &nbsp;|&nbsp; 
+            🌊 坚信“工程让世界运转，艺术让世界值得运转”</p>
+            <p style="font-size:0.85rem; opacity:0.9;">“造船者建造巨轮，绘画者建造幻境，而我希望同时拥有两种建造力。”</p>
+        </div>
+
+        <div class="footer">
+            © 2026 王一周 · 热爱不设限 | 所有信息真实可溯 · 击鼓与画笔常伴
+        </div>
+    </div>
+
+    <!-- 没有任何弹窗、按钮事件、复杂逻辑。只有纯粹的悬浮小动画 (光标碰到会动的东西)：
+         1. 整个卡片有轻微上浮
+         2. 头像有缩放+边框光效
+         3. 两栏 .col 卡片悬停时上浮+背景光泽
+         这些均用CSS hover实现，无任何JS交互，干净优雅 -->
+</body>
+</html>
